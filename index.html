@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2a24"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Nur</title>
+<style>
+:root{--bg:#0f2a24;--card:#17382f;--gold:#e6c36a;--tx:#f3efe2;--mu:#9fb5ac}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom))}
+section{display:none;padding:16px}section.on{display:block}
+h2{color:var(--gold);margin:4px 0 12px}.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0}
+button{background:var(--gold);color:#222;border:0;border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px}
+button.g{background:#24493e;color:var(--tx)}input,textarea{width:100%;padding:10px;border-radius:10px;border:0;background:#0b1f1a;color:var(--tx);font-size:16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b1f1a;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mu);border-radius:0;padding:10px 0;font-size:11px}nav button.on{color:var(--gold)}
+nav span{display:block;font-size:20px}.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #24493e}
+.row.n{color:var(--gold);font-weight:700}.big{font-size:56px;text-align:center;color:var(--gold)}.mu{color:var(--mu);font-size:14px}
+.ring{width:200px;height:200px;border-radius:50%;margin:10px auto;border:6px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:64px;user-select:none}
+.msg{padding:9px 12px;border-radius:12px;margin:6px 0;white-space:pre-wrap}.u{background:#24493e;margin-left:30px}.a{background:#0b1f1a;margin-right:30px}
+.moods button{font-size:26px;padding:8px 12px;margin:3px}.opt{display:block;width:100%;margin:6px 0;text-align:left}
+</style></head><body>
+<section id="vakit" class="on"><h2>Namaz Vakitleri</h2><div id="loc" class="mu">Konum alınıyor…</div>
+<div class="card"><div id="next" class="big">--:--</div><div id="nextn" class="mu" style="text-align:center"></div></div>
+<div class="card" id="times"></div>
+<h2>Kıble</h2><div class="card" style="text-align:center"><svg id="comp" width="180" height="180" viewBox="-90 -90 180 180"><circle r="85" fill="none" stroke="#e6c36a" stroke-width="3"/><g id="needle"><path d="M0-75L12 10H-12Z" fill="#e6c36a"/><text y="-80" text-anchor="middle" font-size="14" fill="#e6c36a">🕋</text></g></svg>
+<div id="qd" class="mu">Kıble açısı: --</div><button class="g" onclick="startCompass()">Pusulayı Başlat</button></div>
+<div class="card"><b>Bildirimler</b><p class="mu">Ezandan 15 dk önce ve saat başı ayet bildirimi.</p><button onclick="askNotif()">Bildirimlere İzin Ver</button> <span id="ns" class="mu"></span></div></section>
+
+<section id="zikir"><h2>Zikirmatik</h2><div class="card"><select id="zt" style="width:100%;padding:10px;border-radius:10px" onchange="zk=0;zr()"><option>Sübhanallah</option><option>Elhamdülillah</option><option>Allahu Ekber</option><option>La ilahe illallah</option><option>Estağfirullah</option><option>Salavat</option></select>
+<div class="ring" id="zc" onclick="zi()">0</div><div style="text-align:center"><span class="mu">Hedef: </span><select id="zg" onchange="zr()"><option>33</option><option>99</option><option>100</option><option>500</option></select> <button class="g" onclick="zk=0;zr()">Sıfırla</button></div><p class="mu" id="zs" style="text-align:center"></p></div></section>
+
+<section id="kesfet"><h2>İslami Keşfet</h2><div class="card"><b>Günün Ayeti</b><p id="gun"></p></div><div class="card"><b>Esmaül Hüsna</b><div id="esma"></div><button class="g" onclick="esma()">Başka bir isim</button></div><div class="card"><b>5 Şart</b><p class="mu">İman • Namaz • Oruç • Zekât • Hac — İslam'ın beş şartı. Detaylar için İslami yapay zekaya sorabilirsin.</p></div></section>
+
+<section id="ai"><h2>İslami Yapay Zeka</h2><div id="chat"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="q" placeholder="Bir soru sor…" onkeydown="if(event.key=='Enter')ask()"><button onclick="ask()">Gönder</button></div><p class="mu">Fetva niteliğinde konularda Diyanet / ilim ehline danışın.</p></section>
+
+<section id="takip"><h2>Ruh Hali & Alışkanlık</h2><div class="card"><b>Bugün nasılsın?</b><div class="moods"><button class="g" onclick="mood('mutlu')">😊</button><button class="g" onclick="mood('uzgun')">😔</button><button class="g" onclick="mood('kaygili')">😰</button><button class="g" onclick="mood('ofkeli')">😠</button><button class="g" onclick="mood('yorgun')">😩</button><button class="g" onclick="mood('sabir')">🤲</button></div><p id="mr" class="mu"></p></div>
+<div class="card"><b>Alışkanlıklarım</b><div id="hb"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="hn" placeholder="Yeni alışkanlık (ör. Duha namazı)"><button onclick="addH()">+</button></div></div></section>
+
+<section id="oyun"><h2>Dua Halkası</h2><div class="card"><p class="mu">Dua niyetlerini yaz, "Amin" ile destek say. (Cihazda saklanır.)</p><div style="display:flex;gap:6px"><input id="dn" placeholder="Dua niyetin…"><button onclick="addD()">Ekle</button></div><div id="dl"></div></div>
+<h2>Bilgi Düellosu</h2><div class="card" id="qz"></div></section>
+
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s),L=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const tabs=[['vakit','🕌','Vakit'],['zikir','📿','Zikir'],['kesfet','🧭','Keşfet'],['ai','🤖','AI'],['takip','🌱','Takip'],['oyun','🎯','Oyun']];
+$('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==id))}go('vakit');
+// Ayetler (özet meal)
+const V={mutlu:['İbrahim 14:7','Şükrederseniz, elbette size nimetimi artırırım.'],uzgun:['İnşirah 94:5-6','Elbette zorluğun yanında bir kolaylık vardır.'],kaygili:["Ra'd 13:28",'Bilin ki kalpler ancak Allah’ı anmakla huzur bulur.'],ofkeli:['Âl-i İmrân 3:134','Öfkelerini yutanlar ve insanları affedenler… Allah iyilik yapanları sever.'],yorgun:['Zümer 39:53','Allah’ın rahmetinden ümidinizi kesmeyin.'],sabir:['Bakara 2:153','Ey iman edenler! Sabır ve namazla yardım dileyin.']};
+const EK=[['Bakara 2:286','Allah kimseye gücünün yettiğinden fazlasını yüklemez.'],['Talâk 65:3','Kim Allah’a tevekkül ederse O, ona yeter.'],...Object.values(V)];
+function mood(m){$('#mr').innerHTML=`<b>${V[m][1]}</b><br>(${V[m][0]})`;const l=L('moods',{});l[new Date().toDateString()]=m;S('moods',l)}
+$('#gun').innerHTML=(a=>`${a[1]}<br><span class=mu>(${a[0]})</span>`)(EK[new Date().getDate()%EK.length]);
+// Vakitler
+const PN={Fajr:'İmsak',Sunrise:'Güneş',Dhuhr:'Öğle',Asr:'İkindi',Maghrib:'Akşam',Isha:'Yatsı'};let T=null,coords=null;
+function init(){if(!navigator.geolocation){$('#loc').textContent='Konum desteklenmiyor';return}
+navigator.geolocation.getCurrentPosition(async p=>{coords=p.coords;const {latitude:a,longitude:b}=p.coords;$('#loc').textContent=`📍 ${a.toFixed(2)}, ${b.toFixed(2)}`;
+qibla(a,b);savePush();try{const r=await fetch(`https://api.aladhan.com/v1/timings?latitude=${a}&longitude=${b}&method=13`);T=(await r.json()).data.timings;S('T',T);draw()}catch{T=L('T',null);T&&draw()}},
+()=>{$('#loc').textContent='Konum izni verilmedi';T=L('T',null);T&&draw()},{enableHighAccuracy:false,timeout:15000})}
+function dt(h){const[x,y]=h.split(' ')[0].split(':');const d=new Date();d.setHours(+x,+y,0,0);return d}
+function draw(){$('#times').innerHTML=Object.keys(PN).map(k=>`<div class="row" id="r${k}"><span>${PN[k]}</span><span>${T[k].slice(0,5)}</span></div>`).join('');tick()}
+function tick(){if(!T)return;const n=new Date();let nx=Object.keys(PN).find(k=>dt(T[k])>n);let d;if(!nx){nx='Fajr';d=dt(T.Fajr);d.setDate(d.getDate()+1)}else d=dt(T[nx]);
+document.querySelectorAll('.row').forEach(r=>r.classList.toggle('n',r.id=='r'+nx));const s=Math.floor((d-n)/1000);
+$('#next').textContent=[s/3600|0,(s%3600)/60|0,s%60].map(x=>String(x).padStart(2,'0')).join(':');$('#nextn').textContent=PN[nx]+' vaktine kalan';
+if(Notification.permission=='granted'&&!L('push')){const k=nx+d.toDateString();if(s<=900&&s>0&&L('pn')!=k){S('pn',k);notify('🕌 '+PN[nx]+' vaktine 15 dk',T[nx].slice(0,5)+' ezanı yaklaşıyor.')}}
+const h=n.getHours()+'-'+n.toDateString();if(Notification.permission=='granted'&&!L('push')&&L('hn')!=h&&n.getMinutes()==0){S('hn',h);const a=EK[Math.floor(Math.random()*EK.length)];notify('📖 '+a[0],a[1])}}
+const S_ok=true;setInterval(tick,1000);
+// Bildirim
+async function notify(t,b){const r=await navigator.serviceWorker.ready;r.showNotification(t,{body:b,icon:'/icon.svg',badge:'/icon.svg'})}
+async function askNotif(){if(!('Notification'in window)){$('#ns').textContent='Desteklenmiyor';return}const p=await Notification.requestPermission();if(p!='granted'){$('#ns').textContent='❌ Reddedildi';return}await enablePush();notify('Nur','Bildirimler aktif. Hayırlı olsun 🌙')}
+const u8=b=>Uint8Array.from(atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function enablePush(){try{const reg=await navigator.serviceWorker.ready;const k=(await(await fetch('/api/vapid')).json()).key;if(!k)throw 0;
+if(!await reg.pushManager.getSubscription())await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k)});S('push',true);await savePush();$('#ns').textContent='✅ Açık (uygulama kapalıyken de)'}catch{S('push',false);$('#ns').textContent='✅ Açık (yalnızca uygulama açıkken)'}}
+async function savePush(){if(!L('push')||!coords)return;try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(!sub)return;
+fetch('/api/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),lat:coords.latitude,lng:coords.longitude,tz:Intl.DateTimeFormat().resolvedOptions().timeZone})})}catch{}}
+if(Notification?.permission=='granted')$('#ns').textContent='✅ Açık';
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
+// Kıble
+function qibla(a,b){const r=x=>x*Math.PI/180,k=r(21.4225),o=r(39.8262-b),f=r(a);const q=(Math.atan2(Math.sin(o),Math.cos(f)*Math.tan(k)-Math.sin(f)*Math.cos(o))*180/Math.PI+360)%360;window.QA=q;$('#qd').textContent='Kıble açısı: '+q.toFixed(0)+'° (kuzeyden)';$('#needle').setAttribute('transform',`rotate(${q})`)}
+async function startCompass(){if(window.DeviceOrientationEvent?.requestPermission){if(await DeviceOrientationEvent.requestPermission()!='granted')return}
+const h=e=>{const c=e.webkitCompassHeading??(e.alpha!=null?360-e.alpha:null);if(c!=null&&window.QA!=null)$('#needle').setAttribute('transform',`rotate(${window.QA-c})`)};
+addEventListener('deviceorientationabsolute',h,true);addEventListener('deviceorientation',h,true)}
+// Zikir
+let zk=L('zk',0);function zr(){$('#zc').textContent=zk;const g=+$('#zg').value;$('#zs').textContent=zk>=g?'🎉 Hedef tamamlandı!':`Kalan: ${g-zk}`;S('zk',zk)}
+function zi(){zk++;navigator.vibrate?.(zk==+$('#zg').value?[100,50,100]:15);zr()}zr();
+// Esma
+const E=[['Er-Rahmân','Çok merhametli'],['Er-Rahîm','Çok esirgeyen'],['El-Melik','Mülkün sahibi'],['El-Kuddûs','Her türlü eksiklikten uzak'],['Es-Selâm','Selamet veren'],['El-Gaffâr','Çok bağışlayan'],['El-Vehhâb','Karşılıksız ihsan eden'],['Er-Rezzâk','Rızık veren'],['El-Latîf','Lütuf sahibi'],['Es-Sabûr','Çok sabırlı']];
+function esma(){const e=E[Math.floor(Math.random()*E.length)];$('#esma').innerHTML=`<p class=big style="font-size:28px">${e[0]}</p><p class=mu style="text-align:center">${e[1]}</p>`}esma();
+// AI
+let H=[];async function ask(){const q=$('#q').value.trim();if(!q)return;$('#q').value='';add('u',q);H.push({role:'user',content:q});const w=add('a','…');
+try{const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:H})});const d=await r.json();w.textContent=d.text||'Hata oluştu.';H.push({role:'assistant',content:w.textContent})}catch{w.textContent='Bağlantı hatası.'}}
+function add(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('#chat').appendChild(d);d.scrollIntoView();return d}
+// Alışkanlık
+let HB=L('hb',[{n:'5 vakit namaz',d:{}},{n:'Kuran okuma',d:{}}]);const td=()=>new Date().toDateString();
+function streak(h){let s=0,d=new Date();while(h.d[d.toDateString()]){s++;d.setDate(d.getDate()-1)}return s}
+function rh(){$('#hb').innerHTML=HB.map((h,i)=>`<div class="row"><label><input type=checkbox style="width:auto" ${h.d[td()]?'checked':''} onchange="tg(${i})"> ${h.n}</label><span>🔥${streak(h)}</span></div>`).join('');S('hb',HB)}
+function tg(i){HB[i].d[td()]=!HB[i].d[td()];rh()}function addH(){const v=$('#hn').value.trim();if(v){HB.push({n:v,d:{}});$('#hn').value='';rh()}}rh();
+// Dua halkası
+let DL=L('dl',[]);function rd(){$('#dl').innerHTML=DL.map((d,i)=>`<div class="row"><span>${d.t.replace(/</g,'&lt;')}</span><button class="g" onclick="DL[${i}].a++;rd()">🤲 ${d.a}</button></div>`).join('');S('dl',DL)}
+function addD(){const v=$('#dn').value.trim();if(v){DL.unshift({t:v,a:0});$('#dn').value='';rd()}}rd();
+// Bilgi düellosu
+const Q=[['Kuran’ın ilk inen suresi/ayetleri hangisidir?',['Alak','Fatiha','Bakara'],0],['Namazda günde kaç vakit farz vardır?',['3','5','6'],1],['Kâbe hangi şehirdedir?',['Medine','Kudüs','Mekke'],2],['Ramazan hangi hicri aydır?',['9.','7.','12.'],0],['Kuran’da kaç sure vardır?',['99','114','120'],1],['Hz. Muhammed’in hicret ettiği şehir?',['Taif','Medine','Şam'],1]];
+let qi=0,qs=0,bs=0;function rq(){if(qi>=Q.length){$('#qz').innerHTML=`<h3>${qs>bs?'🏆 Kazandın':qs==bs?'🤝 Berabere':'Rakip kazandı'}</h3><p>Sen: ${qs} — Rakip: ${bs}</p><button onclick="qi=qs=bs=0;rq()">Tekrar</button>`;return}
+const q=Q[qi];$('#qz').innerHTML=`<p class=mu>Soru ${qi+1}/${Q.length} • Sen ${qs} - ${bs} Rakip</p><b>${q[0]}</b>`+q[1].map((o,i)=>`<button class="g opt" onclick="pick(${i})">${o}</button>`).join('')}
+function pick(i){if(i==Q[qi][2])qs++;if(Math.random()<.6)bs++;qi++;rq()}rq();
+init();
+</script></body></html>
